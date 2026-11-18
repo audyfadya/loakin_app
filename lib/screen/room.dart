@@ -8,12 +8,18 @@ class RoomChat extends StatefulWidget {
   final String productName;
   // Path aset gambar avatar / produk.
   final String avatarImage;
+  // Harga produk yang ditampilkan di dalam container nego.
+  final String productPrice;
+  // Menentukan apakah container input nego langsung aktif saat membuka room chat.
+  final bool showNegoBox;
 
   const RoomChat({
     super.key,
     required this.partnerName,
     required this.productName,
     required this.avatarImage,
+    this.productPrice = '',
+    this.showNegoBox = false,
   });
 
   @override
@@ -24,11 +30,40 @@ class _RoomChatState extends State<RoomChat> {
   // Controller untuk membaca input pesan dan membersihkannya setelah dikirim.
   final TextEditingController _messageController = TextEditingController();
 
+  // Controller khusus untuk membaca nominal harga tawaran pada container nego.
+  final TextEditingController _negoController = TextEditingController();
+
   // Controller untuk menggulir daftar pesan otomatis ke pesan paling bawah.
   final ScrollController _scrollController = ScrollController();
 
+  // Menyimpan status tampilnya container nego di dalam room chat.
+  late bool _isNegoVisible;
+
+  // Menyimpan status apakah tawaran nego sudah dikirim.
+  bool _isNegoSent = false;
+
   // Chat kosong di awal, lalu bertambah saat pengguna mengirim pesan baru.
   final List<Map<String, dynamic>> _messages = [];
+
+  @override
+  void initState() {
+    super.initState();
+    // Mengikuti nilai showNegoBox saat RoomChat dibuka.
+    _isNegoVisible = widget.showNegoBox;
+  }
+
+  // Fungsi pembantu untuk menggulir ListView otomatis ke pesan terbaru.
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
 
   // Fungsi untuk mengirim pesan baru dari input pengguna.
   void _sendMessage() {
@@ -45,23 +80,31 @@ class _RoomChatState extends State<RoomChat> {
 
     // Kosongkan kolom input setelah pesan berhasil dikirim.
     _messageController.clear();
+    _scrollToBottom();
+  }
 
-    // Gulir otomatis ke bawah agar bubble pesan terbaru selalu terlihat.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeOut,
-        );
-      }
+  // Fungsi untuk mengirim harga tawaran dari container nego ke dalam daftar pesan.
+  void _sendNegoOffer() {
+    final offer = _negoController.text.trim();
+    if (offer.isEmpty) return;
+
+    setState(() {
+      _isNegoSent = true;
+      _messages.add({
+        'text': 'Tawaran nego untuk ${widget.productName}: $offer',
+        'isMe': true,
+      });
     });
+
+    _negoController.clear();
+    _scrollToBottom();
   }
 
   @override
   void dispose() {
     // Bersihkan controller saat halaman ditutup agar memori tetap terjaga.
     _messageController.dispose();
+    _negoController.dispose();
     _scrollController.dispose();
     super.dispose();
   }
@@ -105,7 +148,7 @@ class _RoomChatState extends State<RoomChat> {
                   padding: const EdgeInsets.fromLTRB(16, 16, 20, 20),
                   child: Row(
                     children: [
-                      // Tombol kembali ke halaman sebelumnya (berandachat.dart).
+                      // Tombol kembali ke halaman sebelumnya.
                       IconButton(
                         onPressed: () => Navigator.pop(context),
                         icon: const Icon(
@@ -237,7 +280,204 @@ class _RoomChatState extends State<RoomChat> {
           ),
 
           // ==========================================
-          // 3. KOLOM INPUT & TOMBOL KIRIM PESAN
+          // 3. CONTAINER & INPUT FITUR NEGO DI DALAM CHAT
+          // ==========================================
+          if (_isNegoVisible)
+            Container(
+              margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Thumbnail produk yang dinegosiasikan.
+                      Container(
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          image: DecorationImage(
+                            image: AssetImage(widget.avatarImage),
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                // Badge NEGO dengan warna aksen biru Loakin.
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 9,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF2465F5),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: const Text(
+                                    'NEGO',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                                // Tombol tutup container nego di dalam room chat.
+                                GestureDetector(
+                                  onTap: () {
+                                    setState(() {
+                                      _isNegoVisible = false;
+                                    });
+                                  },
+                                  child: const Icon(
+                                    Icons.close_rounded,
+                                    size: 16,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            // Nama produk yang dibahas.
+                            Text(
+                              widget.productName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black87,
+                              ),
+                            ),
+                            // Harga produk jika dikirimkan.
+                            if (widget.productPrice.isNotEmpty) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                widget.productPrice,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w900,
+                                  color: Color(0xFF2465F5),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  // Label input harga tawaran.
+                  const Text(
+                    'Masukkan Harga',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  // Input harga nego dan tombol kirim tawaran.
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF3F4F6),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: TextField(
+                            controller: _negoController,
+                            keyboardType: TextInputType.number,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF2465F5),
+                            ),
+                            decoration: const InputDecoration(
+                              hintText: 'Rp 0',
+                              hintStyle: TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey,
+                              ),
+                              border: InputBorder.none,
+                              isDense: true,
+                              contentPadding: EdgeInsets.symmetric(vertical: 9),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF2465F5)
+                              .withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: IconButton(
+                          onPressed: _sendNegoOffer,
+                          constraints: const BoxConstraints(
+                            minWidth: 38,
+                            minHeight: 38,
+                          ),
+                          padding: EdgeInsets.zero,
+                          icon: const Icon(
+                            Icons.send_outlined,
+                            color: Color(0xFF2465F5),
+                            size: 18,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (_isNegoSent) ...[
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF2465F5).withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Text(
+                        'Tawaran nego terkirim',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF2465F5),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+
+          // ==========================================
+          // 4. KOLOM INPUT & TOMBOL KIRIM PESAN
           // ==========================================
           SafeArea(
             top: false,

@@ -1,54 +1,27 @@
 import 'package:flutter/material.dart';
 
-// Mengimpor halaman beranda chat agar tab Chat di navbar bisa dibuka.
 import 'berandachat.dart';
-// Mengimpor halaman pesanan agar tab Pesanan di navbar bisa dibuka.
+// Mengimpor halaman detail produk agar kartu produk aktif dapat membuka detail.dart.
+import 'detail.dart';
 import 'pesanan.dart';
-// Mengimpor halaman profil agar tab Profil di navbar bisa dibuka.
 import 'profil.dart';
+// Mengimpor halaman room chat agar tombol Nego dapat masuk ke RoomChat.
+import 'room.dart';
+import 'search.dart';
 
-// Fungsi helper untuk berpindah halaman tanpa animasi transisi (geser/fade).
-Route<T> _instantRoute<T>(Widget page) {
-  return PageRouteBuilder<T>(
+// Fungsi helper untuk berpindah halaman tanpa animasi transisi route.
+Route _instantRoute(Widget page) {
+  return PageRouteBuilder(
     // Membangun halaman tujuan yang ingin ditampilkan.
-    pageBuilder: (context, animation, secondaryAnimation) => page,
-    // Durasi transisi masuk di-set ke Duration.zero agar pindah halaman langsung tanpa animasi.
+    pageBuilder: (_, __, ___) => page,
+    // Durasi transisi masuk diset nol agar perpindahan halaman instan.
     transitionDuration: Duration.zero,
-    // Durasi transisi keluar juga di-set ke Duration.zero.
+    // Durasi transisi keluar juga diset nol.
     reverseTransitionDuration: Duration.zero,
-    // Mengembalikan child langsung tanpa efek animasi transisi tambahan.
-    transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-        child,
   );
 }
 
-// Fungsi utama yang pertama kali dijalankan saat aplikasi dimulai.
-void main() {
-  runApp(const MyApp());
-}
-
-// Widget akar aplikasi yang membungkus MaterialApp.
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      // Menyembunyikan banner "DEBUG" di pojok kanan atas layar.
-      debugShowCheckedModeBanner: false,
-      title: 'Loakin App',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-        // Warna latar belakang dasar halaman aplikasi.
-        scaffoldBackgroundColor: const Color(0xFFF9FAFB),
-      ),
-      // Halaman awal yang dibuka saat aplikasi dijalankan.
-      home: const HalamanUtama(),
-    );
-  }
-}
-
-// StatefulWidget digunakan karena tampilan memiliki state (_currentIndex) yang berubah saat tab dipilih.
+// StatefulWidget digunakan karena state (_currentIndex) berubah saat tab dipilih.
 class HalamanUtama extends StatefulWidget {
   const HalamanUtama({super.key});
 
@@ -63,8 +36,9 @@ class _HalamanUtamaState extends State<HalamanUtama> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // Warna latar belakang dasar konsisten dengan tema aplikasi Loakin.
       backgroundColor: const Color(0xFFF9FAFB),
-      // SingleChildScrollView agar seluruh konten halaman beranda bisa di-scroll ke bawah.
+      // SingleChildScrollView agar seluruh konten beranda bisa di-scroll ke bawah.
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -73,7 +47,7 @@ class _HalamanUtamaState extends State<HalamanUtama> {
             // ==========================================
             Container(
               decoration: const BoxDecoration(
-                // Memasang gambar latar belakang dari folder assets.
+                // Memasang gambar latar belakang header dari folder assets.
                 image: DecorationImage(
                   image: AssetImage('assets/bg.jpg'),
                   fit: BoxFit.cover,
@@ -86,27 +60,27 @@ class _HalamanUtamaState extends State<HalamanUtama> {
               ),
               child: Container(
                 decoration: BoxDecoration(
-                  // Lapisan putih semi-transparan di atas gambar agar tulisan dan ikon jelas terbaca.
+                  // Lapisan putih semi-transparan di atas gambar agar teks dan ikon jelas terbaca.
                   color: Colors.white.withValues(alpha: 0.50),
                   borderRadius: const BorderRadius.only(
                     bottomLeft: Radius.circular(30),
                     bottomRight: Radius.circular(30),
                   ),
                 ),
-                // SafeArea menjaga agar isi header tidak tertutup status bar / notch di atas.
+                // SafeArea menjaga agar isi header tidak tertutup status bar perangkat.
                 child: SafeArea(
                   bottom: false,
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 35, 20, 30),
                     child: Column(
                       children: [
-                        // Sapaan serta tombol ikon keranjang dan notifikasi.
+                        // Sapaan pengguna serta ikon keranjang dan notifikasi.
                         _buildHeader(),
                         const SizedBox(height: 24),
-                        // Kolom pencarian produk dan ikon filter.
+                        // Kolom pencarian yang membuka halaman search.dart saat ditekan.
                         _buildSearchBar(),
                         const SizedBox(height: 28),
-                        // Deretan ikon kategori produk.
+                        // Daftar kategori produk.
                         _buildCategories(),
                       ],
                     ),
@@ -115,7 +89,7 @@ class _HalamanUtamaState extends State<HalamanUtama> {
               ),
             ),
 
-            // Jarak pemisah antara area header dan daftar produk.
+            // Jarak pemisah antara area header dan bagian daftar produk.
             const SizedBox(height: 20),
 
             // ==========================================
@@ -125,14 +99,16 @@ class _HalamanUtamaState extends State<HalamanUtama> {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
                 children: [
+                  // Judul bagian rekomendasi produk.
                   _buildSectionTitle('Rekomendasi Untukmu'),
                   const SizedBox(height: 16),
+                  // Grid produk 2 kolom tanpa badge condition.
                   _buildProductGrid(),
                 ],
               ),
             ),
 
-            // Ruang ekstra di bawah agar kartu produk paling bawah tidak tertutup floating navbar.
+            // Ruang ekstra di bawah agar kartu produk terbawah tidak tertutup floating navbar.
             const SizedBox(height: 90),
           ],
         ),
@@ -149,7 +125,7 @@ class _HalamanUtamaState extends State<HalamanUtama> {
           height: 65,
           decoration: BoxDecoration(
             color: Colors.white,
-            // Sudut membulat penuh menyerupai kapsul.
+            // Sudut membulat menyerupai kapsul.
             borderRadius: BorderRadius.circular(35),
             boxShadow: [
               BoxShadow(
@@ -171,11 +147,11 @@ class _HalamanUtamaState extends State<HalamanUtama> {
               ];
 
               final labels = ['Beranda', 'Pesanan', 'Chat', 'Profil'];
-              // Menandai apakah tab ini sedang aktif dipilih.
+              // Menandai apakah item menu ini sedang aktif.
               bool isSelected = _currentIndex == index;
 
               return GestureDetector(
-                // Memastikan seluruh area tab merespons sentuhan/klik.
+                // Memastikan seluruh area menu merespons sentuhan/klik.
                 behavior: HitTestBehavior.opaque,
                 onTap: () {
                   if (index == 1) {
@@ -194,13 +170,13 @@ class _HalamanUtamaState extends State<HalamanUtama> {
                       _instantRoute(const HalamanProfil()),
                     );
                   } else {
-                    // Memperbarui _currentIndex untuk tab yang aktif di halaman ini.
+                    // Memperbarui _currentIndex untuk tab Beranda di halaman ini.
                     setState(() {
                       _currentIndex = index;
                     });
                   }
                 },
-                // AnimatedContainer tetap dipakai agar animasi perubahan padding & warna di navbar tetap jalan.
+                // AnimatedContainer dipertahankan agar animasi perubahan padding & warna di navbar tetap jalan.
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 250),
                   padding: EdgeInsets.symmetric(
@@ -223,7 +199,7 @@ class _HalamanUtamaState extends State<HalamanUtama> {
                             : Colors.grey,
                         size: 24,
                       ),
-                      // Label teks hanya muncul pada tab yang sedang aktif.
+                      // Label teks hanya ditampilkan pada tab yang sedang aktif.
                       if (isSelected) ...[
                         const SizedBox(width: 6),
                         Text(
@@ -247,7 +223,7 @@ class _HalamanUtamaState extends State<HalamanUtama> {
   }
 
   // --- 1. FUNGSI HEADER ---
-  // Menampilkan teks sapaan di kiri serta ikon keranjang dan notifikasi di kanan.
+  // Menampilkan teks sapaan di kiri serta tombol ikon keranjang dan notifikasi di kanan.
   Widget _buildHeader() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -273,7 +249,7 @@ class _HalamanUtamaState extends State<HalamanUtama> {
             ],
           ),
         ),
-        // Bagian kanan: ikon keranjang dan notifikasi berdampingan.
+        // Tombol ikon keranjang dan notifikasi di sisi kanan.
         Row(
           children: [
             Container(
@@ -322,42 +298,47 @@ class _HalamanUtamaState extends State<HalamanUtama> {
   }
 
   // --- 2. FUNGSI SEARCH BAR ---
-  // Menampilkan input pencarian produk dan tombol ikon filter di sisi kanan.
+  // Saat ditekan, mengarahkan pengguna ke halaman pencarian & filter (HalamanSearch).
   Widget _buildSearchBar() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: const Row(
-        children: [
-          Icon(Icons.search, color: Colors.grey, size: 22),
-          SizedBox(width: 8),
-          Expanded(
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: 'Cari produk...',
-                hintStyle: TextStyle(color: Colors.grey, fontSize: 13),
-                border: InputBorder.none,
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(context, _instantRoute(const HalamanSearch()));
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(30),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: const Row(
+          children: [
+            // Ikon kaca pembesar di sisi kiri.
+            Icon(Icons.search, color: Colors.grey, size: 22),
+            SizedBox(width: 8),
+            // Teks petunjuk pencarian.
+            Expanded(
+              child: Text(
+                'Cari produk...',
+                style: TextStyle(color: Colors.grey, fontSize: 13),
               ),
             ),
-          ),
-          Icon(Icons.tune, color: Color(0xFF2465F5), size: 22),
-        ],
+            // Ikon filter berwarna hitam.
+            Icon(Icons.tune, color: Color.fromARGB(255, 0, 0, 0), size: 22),
+          ],
+        ),
       ),
     );
   }
 
   // --- 3. FUNGSI KATEGORI ---
-  // Menampilkan 4 kategori utama secara sejajar horizontal.
+  // Menampilkan daftar kategori produk secara sejajar horizontal.
   Widget _buildCategories() {
     final categories = [
       {'icon': Icons.grid_view_rounded, 'name': 'Semua'},
@@ -406,7 +387,7 @@ class _HalamanUtamaState extends State<HalamanUtama> {
   }
 
   // --- 4. JUDUL SECTION ---
-  // Menampilkan judul bagian di kiri dan teks "Lihat Semua" di kanan.
+  // Menampilkan judul bagian di kiri dan tautan "Lihat Semua" di kanan.
   Widget _buildSectionTitle(String title) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -432,8 +413,9 @@ class _HalamanUtamaState extends State<HalamanUtama> {
   }
 
   // --- 5. GRID DAFTAR PRODUK ---
-  // Menampilkan daftar kartu produk dalam 2 kolom tanpa badge condition.
+  // onTap kartu produk lain null, sedangkan tombol Nego & Beli memakai () {} agar tetap berwarna biru.
   Widget _buildProductGrid() {
+    // Data produk tanpa field 'condition'.
     final products = [
       {
         'title': 'Salomon Genesis 2 GTX Hiking Shoes (Size 40)',
@@ -441,24 +423,24 @@ class _HalamanUtamaState extends State<HalamanUtama> {
         'image': 'assets/salomon.png',
       },
       {
-        'title': 'Hoodie Oversized Vintage Thrift Tebal',
+        'title': 'Memphis Origins - Shinigami Varsity Jacket',
         'price': 'Rp 120.000',
         'image': 'assets/jacket.png',
       },
       {
-        'title': 'Tas Selempang Kulit Asli Brand Lokal',
+        'title': 'Tory Burch Miller Brown Leather',
         'price': 'Rp 275.000',
         'image': 'assets/tory burch.png',
       },
       {
-        'title': 'Pull & Bear Jeans Size 36',
+        'title': 'Pull & Bear Gray Jeans (Size 33)',
         'price': 'Rp 350.000',
         'image': 'assets/pulbear.png',
       },
     ];
 
     return GridView.builder(
-      // shrinkWrap & NeverScrollableScrollPhysics agar tinggi grid mengikuti isi dan di-scroll oleh SingleChildScrollView induk.
+      // shrinkWrap & NeverScrollableScrollPhysics agar tinggi grid menyesuaikan isi dan di-scroll oleh SingleChildScrollView induk.
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: products.length,
@@ -470,109 +452,148 @@ class _HalamanUtamaState extends State<HalamanUtama> {
       ),
       itemBuilder: (context, index) {
         final product = products[index];
-        return Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Area gambar produk.
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(16),
+        // Hanya kartu pertama (index == 0) yang aktif onTap untuk prototipe.
+        final bool isFirst = index == 0;
+
+        return GestureDetector(
+          onTap: isFirst
+              ? () {
+                  Navigator.push(
+                    context,
+                    _instantRoute(
+                      HalamanDetail(
+                        title: product['title']!,
+                        price: product['price']!,
+                        image: product['image']!,
+                      ),
                     ),
-                    image: DecorationImage(
-                      image: AssetImage(product['image']!),
-                      fit: BoxFit.cover,
+                  );
+                }
+              : null,
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Gambar produk di bagian atas kartu.
+                Expanded(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(16),
+                      ),
+                      image: DecorationImage(
+                        image: AssetImage(product['image']!),
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              // Area nama produk, harga, dan tombol Nego & Beli.
-              Padding(
-                padding: const EdgeInsets.all(10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      product['title']!,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+                // Detail nama produk, harga, dan tombol aksi Nego & Beli.
+                Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        product['title']!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      product['price']!,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF2465F5),
+                      const SizedBox(height: 4),
+                      Text(
+                        product['price']!,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFF2465F5),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: () {},
-                            style: OutlinedButton.styleFrom(
-                              padding: EdgeInsets.zero,
-                              side: const BorderSide(color: Color(0xFF2465F5)),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          // Tombol Nego: pada kartu lain pakai () {} agar tetap biru dan tidak abu-abu.
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: isFirst
+                                  ? () {
+                                      Navigator.push(
+                                        context,
+                                        _instantRoute(
+                                          RoomChat(
+                                            partnerName:
+                                                'Salomon Official Store',
+                                            productName: product['title']!,
+                                            avatarImage: product['image']!,
+                                            productPrice: product['price']!,
+                                            showNegoBox: true,
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  : () {},
+                              style: OutlinedButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                side: const BorderSide(
+                                  color: Color(0xFF2465F5),
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
                               ),
-                            ),
-                            child: const Text(
-                              'Nego',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: Color(0xFF2465F5),
+                              child: const Text(
+                                'Nego',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Color(0xFF2465F5),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: ElevatedButton(
-                            onPressed: () {},
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF2465F5),
-                              padding: EdgeInsets.zero,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
+                          const SizedBox(width: 6),
+                          // Tombol Beli: dikosongkan dulu karena halaman checkout belum dibuat, pakai () {} agar tetap biru.
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: () {},
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF2465F5),
+                                padding: EdgeInsets.zero,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
                               ),
-                            ),
-                            child: const Text(
-                              'Beli',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: Colors.white,
+                              child: const Text(
+                                'Beli',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

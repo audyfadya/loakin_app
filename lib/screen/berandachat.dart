@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'pesanan.dart';
 import 'profil.dart';
 import 'room.dart';
-import 'utama.dart';
+import 'utama.dart' hide RoomChat;
 
 // Fungsi helper untuk berpindah halaman
 Route<T> _instantRoute<T>(Widget page) {
