@@ -1,16 +1,10 @@
 import 'package:flutter/material.dart';
 
-// StatefulWidget digunakan karena daftar pesan kosong di awal dan bertambah saat pesan dikirim.
 class RoomChat extends StatefulWidget {
-  // Nama lawan bicara / toko yang ditampilkan di header room chat.
   final String partnerName;
-  // Info singkat barang yang sedang dibahas.
   final String productName;
-  // Path aset gambar avatar / produk.
   final String avatarImage;
-  // Harga produk yang ditampilkan di dalam container nego.
   final String productPrice;
-  // Menentukan apakah container input nego langsung aktif saat membuka room chat.
   final bool showNegoBox;
 
   const RoomChat({
@@ -27,28 +21,19 @@ class RoomChat extends StatefulWidget {
 }
 
 class _RoomChatState extends State<RoomChat> {
-  // Controller untuk membaca input pesan dan membersihkannya setelah dikirim.
   final TextEditingController _messageController = TextEditingController();
-
-  // Controller khusus untuk membaca nominal harga tawaran pada container nego.
   final TextEditingController _negoController = TextEditingController();
-
-  // Controller untuk menggulir daftar pesan otomatis ke pesan paling bawah.
   final ScrollController _scrollController = ScrollController();
 
-  // Menyimpan status tampilnya container nego di dalam room chat.
   late bool _isNegoVisible;
 
-  // Menyimpan status apakah tawaran nego sudah dikirim.
   bool _isNegoSent = false;
 
-  // Chat kosong di awal, lalu bertambah saat pengguna mengirim pesan baru.
   final List<Map<String, dynamic>> _messages = [];
 
   @override
   void initState() {
     super.initState();
-    // Mengikuti nilai showNegoBox saat RoomChat dibuka.
     _isNegoVisible = widget.showNegoBox;
   }
 
@@ -67,14 +52,12 @@ class _RoomChatState extends State<RoomChat> {
 
   // Fungsi untuk mengirim pesan baru dari input pengguna.
   void _sendMessage() {
-    // Hapus spasi berlebih di awal/akhir teks.
     final text = _messageController.text.trim();
 
     // Jika kosong, hentikan fungsi agar tidak mengirim pesan kosong.
     if (text.isEmpty) return;
 
     setState(() {
-      // Tambahkan pesan baru tanpa field 'time'.
       _messages.add({'text': text, 'isMe': true});
     });
 
@@ -117,7 +100,7 @@ class _RoomChatState extends State<RoomChat> {
       body: Column(
         children: [
           // ==========================================
-          // 1. HEADER ROOM CHAT
+          // 1. HEADER
           // ==========================================
           Container(
             decoration: const BoxDecoration(
@@ -126,7 +109,6 @@ class _RoomChatState extends State<RoomChat> {
                 image: AssetImage('assets/bg.jpg'),
                 fit: BoxFit.cover,
               ),
-              // Sudut bawah melengkung.
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(30),
                 bottomRight: Radius.circular(30),
@@ -134,7 +116,6 @@ class _RoomChatState extends State<RoomChat> {
             ),
             child: Container(
               decoration: BoxDecoration(
-                // Lapisan putih semi-transparan agar tulisan dan ikon jelas terbaca.
                 color: Colors.white.withValues(alpha: 0.50),
                 borderRadius: const BorderRadius.only(
                   bottomLeft: Radius.circular(30),
@@ -205,12 +186,11 @@ class _RoomChatState extends State<RoomChat> {
           ),
 
           // ==========================================
-          // 2. AREA PESAN (KOSONG DI AWAL)
+          // 2. AREA PESAN
           // ==========================================
           Expanded(
             child: _messages.isEmpty
                 ? const Center(
-                    // Pesan petunjuk tipis saat belum ada chat yang dikirim.
                     child: Text(
                       'Belum ada pesan. Mulai ketik pesanmu di bawah.',
                       style: TextStyle(fontSize: 12, color: Colors.grey),
@@ -262,7 +242,6 @@ class _RoomChatState extends State<RoomChat> {
                                 ? CrossAxisAlignment.end
                                 : CrossAxisAlignment.start,
                             children: [
-                              // Menampilkan isi teks pesan saja tanpa waktu.
                               Text(
                                 msg['text'] as String,
                                 style: TextStyle(
@@ -323,7 +302,7 @@ class _RoomChatState extends State<RoomChat> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                // Badge NEGO dengan warna aksen biru Loakin.
+                                // Badge NEGO
                                 Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 9,

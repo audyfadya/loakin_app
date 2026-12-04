@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'pesanan.dart';
 import 'profil.dart';
 import 'room.dart';
-import 'utama.dart' hide RoomChat;
+import 'utama.dart';
 
 // Fungsi helper untuk berpindah halaman
 Route<T> _instantRoute<T>(Widget page) {
@@ -34,18 +34,18 @@ class _BerandaChatState extends State<BerandaChat> {
     // Satu data percakapan yang ditampilkan tanpa keterangan harga net.
     final Map<String, String> chat = {
       'name': 'Salomon Official Store',
-      'product': 'Salomon Genesis 2 GTX',
+      'product': 'Salomon Genesis 2 GTX Hiking Shoes (Size 40)',
       'time': '10:24',
       'image': 'assets/salomon.png',
     };
 
     return Scaffold(
-      // Warna latar belakang dasar halaman agar serasi dengan halaman Loakin lainnya.
+      // Warna latar belakang dasar halaman
       backgroundColor: const Color(0xFFF9FAFB),
       body: Column(
         children: [
           // ==========================================
-          // 1. HEADER ATAS (TANPA TOMBOL KEMBALI)
+          // 1. HEADER ATAS
           // ==========================================
           Container(
             decoration: const BoxDecoration(
@@ -62,7 +62,7 @@ class _BerandaChatState extends State<BerandaChat> {
             ),
             child: Container(
               decoration: BoxDecoration(
-                // Lapisan putih semi-transparan agar judul jelas terbaca.
+                // Lapisan putih semi-transparan
                 color: Colors.white.withValues(alpha: 0.50),
                 borderRadius: const BorderRadius.only(
                   bottomLeft: Radius.circular(30),
@@ -110,7 +110,7 @@ class _BerandaChatState extends State<BerandaChat> {
                 backgroundColor: const Color(0xFFF3F4F6),
                 backgroundImage: AssetImage(chat['image']!),
               ),
-              // Nama toko atau lawan bicara.
+              // Nama toko
               title: Text(
                 chat['name']!,
                 style: const TextStyle(
@@ -119,12 +119,12 @@ class _BerandaChatState extends State<BerandaChat> {
                   color: Colors.black87,
                 ),
               ),
-              // Waktu pesan di sisi kanan.
+              // Waktu pesan
               trailing: Text(
                 chat['time']!,
                 style: const TextStyle(fontSize: 11, color: Colors.grey),
               ),
-              // Saat diklik, masuk ke halaman RoomChat
+              // masuk ke halaman RoomChat
               onTap: () {
                 Navigator.push(
                   context,
